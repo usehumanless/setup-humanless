@@ -1,0 +1,50 @@
+name: Setup Humanless
+description: Check a Humanless API key, export HUMANLESS_API_KEY, optionally create test inboxes, and delete every inbox the job created when it ends.
+author: Ninety Nine Oranges
+branding:
+  icon: mail
+  color: gray-dark
+
+inputs:
+  api-key:
+    description: Humanless API key (hl_live_...). Pass it from a secret. Defaults to the HUMANLESS_API_KEY environment variable.
+    required: false
+  base-url:
+    description: API origin. Defaults to HUMANLESS_BASE_URL or https://api.usehumanless.com.
+    required: false
+  validate:
+    description: Check the key against the API before anything else runs (true/false).
+    required: false
+    default: "true"
+  create-identities:
+    description: Number of identities (email inboxes) to create now for later steps (0-20). Their details are in the `identities` output.
+    required: false
+    default: "0"
+  channels:
+    description: Comma-separated channels for created identities, e.g. "email" or "email,totp".
+    required: false
+    default: email
+  ttl-seconds:
+    description: Lifetime of created identities in seconds (server default 3600, max 86400).
+    required: false
+  cleanup:
+    description: >-
+      What the post step deletes. "recorded" (default): identities this action created plus every id written to
+      $HUMANLESS_CLEANUP_FILE (the Playwright fixture and the Cypress plugin write there). "job": also every active identity
+      this key created after this step started; only use it when no other job shares the key at the same time. "none": nothing.
+    required: false
+    default: recorded
+
+outputs:
+  identities:
+    description: 'JSON array of the created identities: [{"id","email","totp_secret","channels","expires_at"}]. TOTP secrets are masked in logs.'
+  email:
+    description: Email address of the first created identity (empty when none were created).
+  cleanup-file:
+    description: Path of the file whose identity ids the post step deletes (also exported as HUMANLESS_CLEANUP_FILE).
+
+runs:
+  using: node20
+  main: dist/main/index.js
+  post: dist/post/index.js
+  post-if: always()

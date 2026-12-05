@@ -1,0 +1,31 @@
+{
+  "name": "setup-humanless",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Action: check a Humanless API key, export HUMANLESS_API_KEY, optionally create test inboxes, and delete every inbox the job created. For your own apps, or apps you have permission to test.",
+  "license": "MIT",
+  "author": "Ninety Nine Oranges (https://usehumanless.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/usehumanless/setup-humanless.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "ncc build src/main.ts -o dist/main --license licenses.txt && ncc build src/post.ts -o dist/post --license licenses.txt",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build && git diff --exit-code --stat -- dist"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "humanless": "^0.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@vercel/ncc": "^0.38.3",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

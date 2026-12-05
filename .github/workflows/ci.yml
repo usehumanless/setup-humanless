@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run check # typecheck, unit tests (mocked API), rebuild dist/ and fail if it is out of date
+
+  self-test:
+    # Runs the action itself against the public Humanless sandbox (free 1-hour key, no account).
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mint a sandbox key
+        id: sandbox
+        run: |
+          KEY=$(curl -fsS -X POST https://api.usehumanless.com/v1/sandbox/keys | jq -r .key)
+          echo "::add-mask::$KEY"
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+      - uses: ./
+        id: humanless
+        with:
+          api-key: ${{ steps.sandbox.outputs.key }}
+          create-identities: 1
+          channels: email,totp
+      - name: Use the exported key and the created inbox
+        env:
+          IDENTITIES: ${{ steps.humanless.outputs.identities }}
+        run: |
+          test -n "$HUMANLESS_API_KEY"
+          test -f "$HUMANLESS_CLEANUP_FILE"
+          ID=$(echo "$IDENTITIES" | jq -r '.[0].id')
+          curl -fsS -H "Authorization: Bearer $HUMANLESS_API_KEY" "https://api.usehumanless.com/v1/identities/$ID/totp" | jq -e '.code | test("^[0-9]{6}$")'
+          echo "${{ steps.humanless.outputs.email }}" | grep -q @
