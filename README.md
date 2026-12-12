@@ -1,6 +1,6 @@
 # setup-humanless
 
-**GitHub Action for [Humanless](https://usehumanless.com): checks your API key, exports `HUMANLESS_API_KEY` to later steps, optionally creates test inboxes, and when the job ends deletes every inbox the job created, even if the tests crashed or the run was cancelled.**
+**GitHub Action for [Humanless](https://usehumanless.com/?utm_source=gh-setup-humanless&utm_medium=readme): checks your API key, exports `HUMANLESS_API_KEY` to later steps, optionally creates test inboxes, and when the job ends deletes every inbox the job created, even if the tests crashed or the run was cancelled.**
 
 Humanless gives E2E tests and AI agents disposable email inboxes that return the parsed OTP code or magic link, plus TOTP codes for authenticator 2FA.
 
@@ -14,7 +14,7 @@ Humanless gives E2E tests and AI agents disposable email inboxes that return the
     api-key: ${{ secrets.HUMANLESS_API_KEY }}
 ```
 
-Add the key as a repository secret named `HUMANLESS_API_KEY` (create one at https://api.usehumanless.com/app). The step fails early with a clear message if the key is missing, invalid or revoked, instead of failing inside your tests.
+Add the key as a repository secret named `HUMANLESS_API_KEY` (create one at https://app.usehumanless.com/?utm_source=gh-setup-humanless&utm_medium=readme). The step fails early with a clear message if the key is missing, invalid or revoked, instead of failing inside your tests.
 
 ## Playwright CI example
 
